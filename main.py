@@ -5,6 +5,9 @@ import math
 import numpy as np
 from lab_utils_common import *
 from lab_utils_multi import *
+from sklearn.linear_model import SGDRegressor
+from sklearn.preprocessing import StandardScaler
+
 
 
 df = pd.read_csv('dataset.csv')
@@ -98,6 +101,28 @@ Y_predict = np.dot(X_test_stand , w_final) + b_final
 
 plt.scatter(X_test_stand[:,0], Y_test, label='Actual')
 plt.scatter(X_test_stand[:,0], Y_predict, label='Predicted')
+plt.xlabel("Age (standardized)")
+plt.ylabel("Income")
+plt.legend()
+plt.show()
+
+scaler = StandardScaler()
+X_norm = scaler.fit_transform(X_test)
+
+sgdr = SGDRegressor(max_iter=1000)
+sgdr.fit(X_norm, Y_test)
+print(sgdr)
+print(f"number of iterations completed: {sgdr.n_iter_}, number of weight updates: {sgdr.t_}")
+
+b_norm = sgdr.intercept_
+w_norm = sgdr.coef_
+print(f"model parameters:                   w: {w_norm}, b:{b_norm}")
+
+Y_predict_sgd = sgdr.predict(X_norm)
+print(f"prediction using np.dot() and sgdr.predict match: {(Y_predict == Y_predict_sgd).all()}")
+
+plt.scatter(X_test_stand[:,0], Y_test, label='Actual')
+plt.scatter(X_test_stand[:,0], Y_predict_sgd, label='Predicted using sgd')
 plt.xlabel("Age (standardized)")
 plt.ylabel("Income")
 plt.legend()
